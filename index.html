@@ -9,11 +9,9 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="ReCAST: Reward Credit Assignment across Timesteps">
-<meta property="og:description" content="Give every reward credit when its feedback is most informative—without changing its budget or adding training cost.">
+<meta property="og:description" content="ReCAST assigns each reward more weight at the denoising steps where it is most informative, while preserving its total budget.">
 <meta property="og:url" content="https://yhangchen.github.io/ReCAST/">
-<!-- TODO(social): drop a 1200x630 static/images/social_preview.png so links unfurl with a card. -->
-<meta property="og:image" content="https://yhangchen.github.io/ReCAST/static/images/social_preview.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 
 <link rel="canonical" href="https://yhangchen.github.io/ReCAST/">
 <meta name="robots" content="index, follow">
@@ -42,317 +40,255 @@
 }
 </script>
 
+<link rel="icon" href="static/images/favicon.ico">
+<link rel="stylesheet" href="static/katex/katex.min.css">
 <link rel="stylesheet" href="static/css/style.css">
+<script defer src="static/katex/katex.min.js"></script>
+<script defer src="static/katex/contrib/auto-render.min.js"></script>
+<script defer src="static/js/page.js"></script>
+<script defer src="static/js/gallery.js"></script>
 </head>
-<body>
-
-<div class="site-nav">
-  <div class="nav-inner">
-    <a class="brand" href="#top" aria-label="ReCAST home">ReCAST</a>
-    <nav class="nav-sections" aria-label="Page sections">
-      <a href="#overview">Overview</a>
-      <a href="#method">Method</a>
-      <a href="#results">Results</a>
-      <a href="#gallery">Examples</a>
-      <a href="https://arxiv.org/abs/2609.13425" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a>
-      <a class="nav-code" href="https://github.com/yhangchen/ReCAST-code" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a>
-    </nav>
-  </div>
-</div>
-
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="venue"><span class="status-dot"></span> Preprint &middot; under review</p>
-        <h1><span>ReCAST</span>Reward Credit Assignment across Timesteps for Online Diffusion Reinforcement</h1>
-        <p class="hero-tagline">Give each reward influence at the denoising steps where its feedback is most informative.</p>
-
-        <ul class="authors">
-          <li><a href="https://yhangchen.github.io/">Yihang Chen</a><sup>1,*</sup></li>
-          <li><a href="https://banyuanhao.github.io/">Yuanhao Ban</a><sup>1,2,*</sup></li>
-          <li><a href="https://johnsonkao0213.github.io/">Kuei-Chun Kao</a><sup>1,2</sup></li>
-          <li><a href="https://web.cs.ucla.edu/~chohsieh/">Cho-Jui Hsieh</a><sup>1,2</sup></li>
-        </ul>
-        <p class="affil">
-          <sup>1</sup>UCLA &nbsp;&nbsp; <sup>2</sup>Arena AI &nbsp;&nbsp;
-          <span class="note"><sup>*</sup>Equal contribution</span>
-        </p>
-        <nav class="links" aria-label="Project links">
-          <a class="btn primary" href="https://arxiv.org/abs/2609.13425" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
-          <a class="btn secondary" href="https://github.com/yhangchen/ReCAST-code" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a>
-          <a class="btn secondary" href="#results">See the results</a>
-          <a class="text-link" href="#bibtex">BibTeX <span aria-hidden="true">↓</span></a>
-        </nav>
-      </div>
-
-      <div class="concept-card" role="img" aria-label="Static weighting stays flat across timesteps. ReCAST gives different rewards different timestep-dependent schedules while preserving each reward's total budget.">
-        <div class="concept-head">
-          <span>Reward credit</span>
-          <span>clean <b aria-hidden="true">→</b> noisy</span>
-        </div>
-        <div class="concept-block muted">
-          <div class="concept-label"><strong>Static</strong><span>same timing</span></div>
-          <div class="schedule flat"></div>
-          <div class="schedule flat"></div>
-          <div class="schedule flat"></div>
-          <div class="schedule flat"></div>
-        </div>
-        <div class="concept-divider"><span>redistribute over time</span></div>
-        <div class="concept-block">
-          <div class="concept-label"><strong>ReCAST</strong><span>reward-specific timing</span></div>
-          <div class="schedule timing-a"></div>
-          <div class="schedule timing-b"></div>
-          <div class="schedule timing-c"></div>
-          <div class="schedule timing-d"></div>
-        </div>
-        <p class="concept-foot"><span aria-hidden="true">✓</span> Same total budget for every reward</p>
-      </div>
-    </div>
-  </div>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav aria-label="Main navigation">
+    <a href="https://yhangchen.github.io/">About</a>
+    <a href="https://yhangchen.github.io/publications.html">Publications</a>
+    <a aria-current="page" href="#top">ReCAST</a>
+  </nav>
 </header>
 
-<main class="wrap">
-
-<section id="overview" class="overview">
-  <p class="section-kicker">The idea in one minute</p>
-  <h2>Preference says <em>how much</em>. ReCAST learns <em>when</em>.</h2>
-  <p class="lede">Multi-reward diffusion fine-tuning needs to answer two different questions.
-  The budget <strong>&lambda;</strong> should encode the user's trade-off across rewards; a
-  R&eacute;nyi discriminability curve should decide where each reward spends that budget across
-  denoising time.</p>
-
-  <div class="metrics" aria-label="Headline results">
-    <div><strong>2</strong><span>four-reward<br>settings</span></div>
-    <div><strong>30</strong><span>matched<br>model pairs</span></div>
-    <div><strong>8/8</strong><span>held-out judge<br>means improved</span></div>
-    <div><strong>57.2%</strong><span>OCR preference<br>vs. static</span></div>
-  </div>
-
-  <ul class="key">
-    <li><span>01</span><div><b>The gap</b>Static scalarization gives each reward the same influence at every denoising step, even when the sample is not yet judgeable.</div></li>
-    <li><span>02</span><div><b>The method</b>Measure informativeness once, offline, then reallocate each reward's own budget toward its useful steps. Training cost stays the same.</div></li>
-    <li><span>03</span><div><b>The outcome</b>On SD3.5-Medium, every held-out judge improves in both settings, with independent preference on held-out OCR prompts.</div></li>
-  </ul>
-
-  <details>
-    <summary>Full abstract</summary>
-    <p>Training diffusion models with multiple rewards requires distinguishing <em>user
-    preference</em> from <em>reward informativeness</em>. User preference determines how much
-    each reward should contribute to the overall objective; reward informativeness determines
-    when its feedback is useful during denoising. Some rewards can meaningfully evaluate a
-    sample as soon as global structure emerges, but others become informative only when the
-    sample is nearly clean. To address both questions jointly, we propose ReCAST
-    (<strong>Re</strong>ward <strong>C</strong>redit <strong>AS</strong>signment across
-    <strong>T</strong>imesteps), the first method, to our knowledge, for per-reward,
-    timestep-dependent credit assignment in diffusion reward fine-tuning. ReCAST separates
-    user preferences from temporal allocation through a reward-by-timestep weight matrix
-    <em>W</em>, whose row sums match the user-specified reward budgets
-    <strong>&lambda;</strong>, while its column sums are equal, assigning the same total
-    weight to each denoising step. Under these marginal constraints, ReCAST allocates weight
-    according to each reward's informativeness, quantified by its R&eacute;nyi
-    discriminability gain at each step. These gains telescope to the total discriminability
-    between the reward-induced positive policy and the current policy, providing a basis for
-    temporal credit assignment.</p>
-    <p>We evaluate ReCAST by training SD3.5-Medium under two distinct four-reward settings,
-    each across five reward budgets <strong>&lambda;</strong>. ReCAST improves the training
-    rewards in one setting and matches them in the other, improves every held-out judge in
-    both, and is preferred by an independent LLM-as-a-Judge. Together, these results show
-    that ReCAST yields improvements that generalize beyond the training rewards and support
-    its core principle: assigning each reward greater weight at the denoising timesteps where
-    its feedback is most informative.</p>
-  </details>
-</section>
-
-<section id="method">
-  <p class="section-kicker">How it works</p>
-  <h2>Method</h2>
-
-  <p>Replace the static weights by a reward-by-timestep matrix <em>W</em>, constrained on
-  both margins:</p>
-
-  <div class="eq">
-    <div class="eq-main">
-      <em>r<sub>t</sub></em>(<em>x</em><sub>0</sub>, <em>c</em>) =
-      &sum;<sub><em>i</em></sub> <em>T</em> &middot; <em>W<sub>i,t</sub></em> &middot;
-      <em>r<sub>i</sub></em>(<em>x</em><sub>0</sub>, <em>c</em>)
+<main id="main">
+  <header class="project-header">
+    <h1><strong>ReCAST</strong>: Reward Credit Assignment across Timesteps for Online Diffusion Reinforcement</h1>
+    <p class="byline">
+      <a href="https://yhangchen.github.io/">Yihang Chen<sup>1,*</sup></a>,
+      <a href="https://banyuanhao.github.io/">Yuanhao Ban<sup>1,2,*</sup></a>,
+      <a href="https://johnsonkao0213.github.io/">Kuei-Chun Kao<sup>1,2</sup></a>,
+      <a href="https://web.cs.ucla.edu/~chohsieh/">Cho-Jui Hsieh<sup>1,2</sup></a>
+    </p>
+    <p class="affiliations"><span><sup>1</sup> UCLA</span> <span><sup>2</sup> Arena AI</span> <span>* Equal contribution</span></p>
+    <div class="resources">
+      <span class="venue">ICLR 2027</span>
+      <a href="https://arxiv.org/pdf/2609.13425" aria-label="Paper (PDF)">PDF</a>
+      <a href="https://arxiv.org/abs/2609.13425">arXiv</a>
+      <a href="https://github.com/yhangchen/ReCAST-code">Code</a>
+      <span class="section-links">
+        <a href="#gallery">Examples</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </span>
     </div>
-    <div class="eq-side">
-      <span><span class="eq-c">&sum;<sub><em>t</em></sub> <em>W<sub>i,t</sub></em> =
-        &lambda;<sub><em>i</em></sub></span>
-        <span class="eq-l">reward <em>i</em>'s budget, set by the user</span></span>
-      <span><span class="eq-c">&sum;<sub><em>i</em></sub> <em>W<sub>i,t</sub></em> =
-        1/<em>T</em></span>
-        <span class="eq-l">every step gets the same total</span></span>
+  </header>
+
+  <section class="detail-section" id="overview">
+    <div class="profile">
+      <div>
+        <h2>When do rewards matter?</h2>
+        <p>Imagine generating an image of a skateboard with a slogan. Early denoising steps establish the shape of the board and the layout of the lettering. Later steps refine details such as scratches in the paint. A reward that evaluates composition can be useful long before those scratches appear.</p>
+        <p>Static weighting gives each reward the same influence at every step. <strong>ReCAST</strong> keeps the total weight you choose for each reward and assigns more of it to the steps where that reward is most informative.</p>
+      </div>
+      <figure class="paper-image">
+        <a class="diagram-link" href="static/images/recast.svg" target="_blank" rel="noopener" aria-label="Enlarge the reward allocation diagram">
+          <img alt="Illustrative denoising stages with different weight patterns for alignment, correctness and aesthetics." width="720" height="400" src="static/images/recast.svg">
+        </a>
+        <figcaption>Each row represents one reward. Darker cells indicate more weight at that stage of denoising.</figcaption>
+      </figure>
     </div>
-  </div>
+    <details>
+      <summary>Full abstract</summary>
+      <p>Training diffusion models with multiple rewards requires distinguishing <em>user preference</em> from <em>reward informativeness</em>. User preference determines how much each reward should contribute to the overall objective; reward informativeness determines when its feedback is useful during denoising. Some rewards can meaningfully evaluate a sample as soon as global structure emerges, but others become informative only when the sample is nearly clean. To address both questions jointly, we propose ReCAST (<strong>Re</strong>ward <strong>C</strong>redit <strong>AS</strong>signment across <strong>T</strong>imesteps), the first method, to our knowledge, for per-reward, timestep-dependent credit assignment in diffusion reward fine-tuning. ReCAST separates user preferences from temporal allocation through a reward-by-timestep weight matrix \(\mathbf W\), whose row sums match the user-specified reward budgets \(\boldsymbol{\lambda}\), while its column sums are equal, assigning the same total weight to each denoising step. Under these marginal constraints, ReCAST allocates weight according to each reward's informativeness, quantified by its R&eacute;nyi discriminability gain at each step. These gains telescope to the total discriminability between the reward-induced positive policy and the current policy, providing a basis for temporal credit assignment.</p>
+      <p>We evaluate ReCAST by training SD3.5-Medium under two distinct four-reward settings, each across five reward budgets \(\boldsymbol{\lambda}\). ReCAST improves the training rewards in one setting and matches them in the other, improves every held-out judge in both, and is preferred by an independent LLM-as-a-Judge. Together, these results show that ReCAST yields improvements that generalize beyond the training rewards and support its core principle: assigning each reward greater weight at the denoising timesteps where its feedback is most informative.</p>
+    </details>
+  </section>
 
-  <p>The margins fix the totals but not the shape. <em>How</em> row <em>i</em> spreads its
-  budget across <em>t</em> is exactly <em>when</em> reward <em>i</em> counts &mdash; and that
-  is what we estimate instead of hand-setting.</p>
-
-  <div class="steps">
-    <div class="step">
-      <h3>1. Measure</h3>
-      <p>The R&eacute;nyi divergence <em>D<sub>i,t</sub></em> between reward <em>i</em>'s
-      positive policy and the current one, per step. Its gain
-      &Delta;<em>D<sub>i,t</sub></em> is the new discriminability at that step, and the gains
-      telescope to the data-level total &mdash; a decomposition across <em>t</em> with no
-      double-counting. A de Bruijn-type theorem gives &Delta;<em>D<sub>i,t</sub></em> &ge; 0.</p>
+  <section class="detail-section" id="gallery">
+    <h2>Qualitative comparison</h2>
+    <p>Drag the divider to compare static weighting on the left with ReCAST on the right. Both images use the same prompt, seed and reward budget.</p>
+    <div class="gallery-tools" hidden>
+      <div id="gallery-tabs" role="group" aria-label="Training setting"></div>
+      <div class="gallery-paging">
+        <button type="button" id="previous" aria-label="Previous reward budget">←</button>
+        <span id="budget" aria-live="polite"></span>
+        <button type="button" id="next" aria-label="Next reward budget">→</button>
+      </div>
     </div>
-    <div class="step">
-      <h3>2. Project</h3>
-      <p>Gains measure utility but are not valid weights. Mean-normalize each curve, so only
-      its shape survives, exponentiate into a kernel, and take its KL projection onto the two
-      margins &mdash; a unique Sinkhorn solution, &lt;100 log-domain iterations. A flat curve
-      returns exactly the static baseline.</p>
+    <div id="gallery-grid" class="gallery-grid"></div>
+    <noscript>Enable JavaScript to use the comparison sliders.</noscript>
+    <p class="note">The budget ratio \(\boldsymbol{\lambda}\) lists CLIPScore, HPSv2, PickScore and OCR or GenEval, in that order. We selected pairs where the judge preferred ReCAST in both presentation orders. See the <a href="#results">aggregate results</a> for performance across prompts.</p>
+  </section>
+
+  <section class="detail-section" id="method">
+    <h2>How ReCAST works</h2>
+    <p>For a prompt \(c\) and a generated image \(x_0\), ReCAST combines \(m\) rewards across \(T\) denoising steps. The user chooses a budget \(\lambda_i\) for each reward. Each row of the weight matrix \(W\) distributes one reward’s budget across steps, and each column has the same total weight.</p>
+    <div class="equations">
+      <div>\[r_t(x_0,c) = T\sum_{i=1}^{m}W_{i,t}\,r_i(x_0,c)\]</div>
+      <div>\[\sum_{t=1}^{T}W_{i,t} = \lambda_i\]</div>
+      <div>\[\sum_{i=1}^{m}W_{i,t} = \frac{1}{T}\]</div>
     </div>
-    <div class="step">
-      <h3>3. Train</h3>
-      <p>Only the posterior expected reward needs estimating; the marginal cancels in the
-      gain. Self-rollouts are too weak a proposal, so one strong external generator
-      (GPT Image 1.5) stands in for every reward. The matrix is built once per
-      <strong>&lambda;</strong>, then reused unmodified.</p>
+    <p>To decide <em>when</em> a reward matters, we compare the current policy with a policy that favors images scoring highly on that reward. Their Rényi divergence \(D_{i,t}\) measures how distinguishable the two distributions are at step \(t\). The gain \(\Delta D_{i,t}\) measures how much more distinguishable they become in one denoising step.</p>
+    <div class="equations">
+      <div>\[D_{i,t} = D_{\alpha}\!\left(\pi_{i,t}^{+}\,\middle\|\,\pi_t^{\mathrm{old}}\right)\]</div>
+      <div>\[\Delta D_{i,t} = D_{i,t-1} - D_{i,t}\]</div>
     </div>
-  </div>
+    <p>We normalize each reward’s gains by their mean and use Sinkhorn projection to satisfy both budget constraints. We compute the matrix once for each budget and reuse it throughout training.</p>
+    <figure class="plot">
+      <a href="static/images/renyi_omega.svg" target="_blank" rel="noopener" aria-label="Enlarge gain curves and Sinkhorn weights">
+        <img src="static/images/renyi_omega.svg" width="799" height="171" alt="Raw and normalized gains for seven rewards and the resulting weight curves for four OCR training rewards. OCR and GenEval peak toward the noisy end.">
+      </a>
+      <figcaption>OCR and GenEval gains peak toward the noisy end of the trajectory (right side of each axis). The first two panels show raw and normalized gains. The third shows how Sinkhorn distributes equal reward budgets in the OCR setting. The illustration uses 10 steps, while training uses 25.</figcaption>
+    </figure>
+    <details>
+      <summary>Gain estimation and Sinkhorn projection</summary>
+      <p>We estimate gains offline by scoring completed images from intermediate states. We use GPT Image 1.5 samples to approximate the reward-favored distribution and set \(\alpha = 2\). We clip negative estimates to zero before normalizing each row.</p>
+      <div class="equations">
+        <div>\[\overline{\Delta D}_{i,t} = \frac{[\Delta D_{i,t}]_+}{\frac{1}{T}\sum_{s=1}^T[\Delta D_{i,s}]_+}\]</div>
+        <div>\[K_{i,t} = \exp\!\left(\overline{\Delta D}_{i,t}\right)\]</div>
+      </div>
+      <p>Sinkhorn alternately rescales rows and columns of \(K\) by factors \(a_i\) and \(b_t\). The resulting weights \(W_{i,t}^{\star}=a_i K_{i,t} b_t\) minimize the KL divergence to \(K\) under the two budget constraints. When every reward has a flat gain curve, the solution recovers static weighting, \(W_{i,t}=\lambda_i/T\).</p>
+    </details>
+  </section>
 
-  <figure>
-    <img src="static/images/method_gain_curves.png"
-         alt="Three panels: per-step discriminability gain for seven rewards, the mean-normalized gain, and the Sinkhorn weight matrix it projects to.">
-    <figcaption><b>Left:</b> per-step gain &Delta;<em>D<sub>i,t</sub></em>. <b>Center:</b>
-    mean-normalized, the kernel's exponent. <b>Right:</b> the Sinkhorn matrix at uniform
-    &lambda;, over the four rewards of the OCR setting; both margins hold exactly. Axis is
-    <em>t</em>/<em>T</em>, cleanest step left to noisiest right. The curves are strongly
-    reward-specific &mdash; GenEval, OCR, and ImageReward peak sharply toward the noisy end,
-    the rest stay near uniform &mdash; and under uniform <strong>&lambda;</strong> the
-    aggregate demand varies by <b>5.4&times;</b> across steps.</figcaption>
-  </figure>
-</section>
+  <section class="detail-section" id="results">
+    <h2>Held-out evaluation</h2>
+    <p>All four held-out judges give ReCAST higher mean scores than static weighting in both settings. On GenEval, this holds even though the aggregate training reward is nearly unchanged (2.878 for ReCAST and 2.881 for static weighting).</p>
+    <figure>
+      <div class="table-pair">
+        <table>
+          <caption>OCR setting</caption>
+          <thead><tr><th scope="col">Judge</th><th scope="col">Static</th><th scope="col">ReCAST</th><th scope="col">Wins</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ImageReward</th><td>1.422</td><td><strong>1.482</strong></td><td>13/15</td></tr>
+            <tr><th scope="row">Aesthetic</th><td>5.486</td><td><strong>5.578</strong></td><td>12/15</td></tr>
+            <tr><th scope="row">HPSv3</th><td>12.74</td><td><strong>13.14</strong></td><td>11/15</td></tr>
+            <tr><th scope="row">UnifiedReward-2.0</th><td>3.154</td><td><strong>3.176</strong></td><td>11/15</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>GenEval setting</caption>
+          <thead><tr><th scope="col">Judge</th><th scope="col">Static</th><th scope="col">ReCAST</th><th scope="col">Wins</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ImageReward</th><td>1.198</td><td><strong>1.289</strong></td><td>9/15</td></tr>
+            <tr><th scope="row">Aesthetic</th><td>5.864</td><td><strong>5.968</strong></td><td>10/15</td></tr>
+            <tr><th scope="row">HPSv3</th><td>8.02</td><td><strong>8.58</strong></td><td>10/15</td></tr>
+            <tr><th scope="row">UnifiedReward-2.0</th><td>2.671</td><td><strong>2.705</strong></td><td>9/15</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>Final scores on Stable Diffusion 3.5 Medium, averaged over five reward budgets and three training seeds. Wins count the matched budget and seed pairs where ReCAST scores higher. Bold marks the higher mean.</figcaption>
+    </figure>
+    <details>
+      <summary>Training rewards and full judge scores</summary>
+      <p>We fine-tune LoRA adapters with DiffusionNFT (\(\beta=0.1\)). Both settings use CLIPScore, HPSv2 and PickScore. The fourth reward evaluates text rendering (OCR) or compositional correctness (GenEval).</p>
+      <figure class="full-results">
+        <table>
+          <caption>OCR setting</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Base</th><th scope="col">Static</th><th scope="col">ReCAST</th><th scope="col">Wins</th></tr></thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Training rewards</th></tr>
+            <tr><th scope="row">Aggregate \(r\)</th><td>1.642</td><td>2.867<sub>±0.026</sub></td><td><strong>2.920</strong><sub>±0.028</sub></td><td>11/15</td></tr>
+            <tr><th scope="row">CLIPScore</th><td>0.271</td><td>0.313<sub>±0.002</sub></td><td><strong>0.320</strong><sub>±0.002</sub></td><td>13/15</td></tr>
+            <tr><th scope="row">HPSv2</th><td>0.195</td><td>0.288<sub>±0.008</sub></td><td><strong>0.303</strong><sub>±0.004</sub></td><td>12/15</td></tr>
+            <tr><th scope="row">PickScore</th><td>0.773</td><td>0.888<sub>±0.002</sub></td><td><strong>0.899</strong><sub>±0.003</sub></td><td>15/15</td></tr>
+            <tr><th scope="row">OCR</th><td>0.129</td><td>0.893<sub>±0.014</sub></td><td><strong>0.900</strong><sub>±0.032</sub></td><td>9/15</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Held-out judges</th></tr>
+            <tr><th scope="row">ImageReward</th><td>1.140</td><td>1.422<sub>±0.037</sub></td><td><strong>1.482</strong><sub>±0.030</sub></td><td>13/15</td></tr>
+            <tr><th scope="row">Aesthetic</th><td>5.388</td><td>5.486<sub>±0.063</sub></td><td><strong>5.578</strong><sub>±0.009</sub></td><td>12/15</td></tr>
+            <tr><th scope="row">HPSv3</th><td>12.69</td><td>12.74<sub>±0.18</sub></td><td><strong>13.14</strong><sub>±0.49</sub></td><td>11/15</td></tr>
+            <tr><th scope="row">UnifiedReward-2.0</th><td>3.015</td><td>3.154<sub>±0.025</sub></td><td><strong>3.176</strong><sub>±0.040</sub></td><td>11/15</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>GenEval setting</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Base</th><th scope="col">Static</th><th scope="col">ReCAST</th><th scope="col">Wins</th></tr></thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Training rewards</th></tr>
+            <tr><th scope="row">Aggregate \(r\)</th><td>1.784</td><td><strong>2.881</strong><sub>±0.021</sub></td><td>2.878<sub>±0.015</sub></td><td>7/15</td></tr>
+            <tr><th scope="row">CLIPScore</th><td>0.240</td><td><strong>0.299</strong><sub>±0.001</sub></td><td><strong>0.299</strong><sub>±0.001</sub></td><td>6/15</td></tr>
+            <tr><th scope="row">HPSv2</th><td>0.213</td><td><strong>0.313</strong><sub>±0.005</sub></td><td>0.312<sub>±0.002</sub></td><td>5/15</td></tr>
+            <tr><th scope="row">PickScore</th><td>0.790</td><td><strong>0.911</strong><sub>±0.004</sub></td><td>0.908<sub>±0.003</sub></td><td>6/15</td></tr>
+            <tr><th scope="row">GenEval</th><td>0.244</td><td>0.873<sub>±0.011</sub></td><td><strong>0.874</strong><sub>±0.007</sub></td><td>9/15</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Held-out judges</th></tr>
+            <tr><th scope="row">ImageReward</th><td>1.024</td><td>1.198<sub>±0.165</sub></td><td><strong>1.289</strong><sub>±0.122</sub></td><td>9/15</td></tr>
+            <tr><th scope="row">Aesthetic</th><td>5.949</td><td>5.864<sub>±0.120</sub></td><td><strong>5.968</strong><sub>±0.102</sub></td><td>10/15</td></tr>
+            <tr><th scope="row">HPSv3</th><td>9.19</td><td>8.02<sub>±0.95</sub></td><td><strong>8.58</strong><sub>±0.56</sub></td><td>10/15</td></tr>
+            <tr><th scope="row">UnifiedReward-2.0</th><td>2.682</td><td>2.671<sub>±0.085</sub></td><td><strong>2.705</strong><sub>±0.046</sub></td><td>9/15</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Base is the untuned model. Subscripts show the standard deviation across the three seed means. Bold compares static weighting and ReCAST at the reported precision. The aggregate uses the unnormalized reward ratios from the paper.</figcaption>
+      </figure>
+    </details>
 
-<section id="results">
-  <p class="section-kicker">What changed</p>
-  <h2>Results</h2>
+    <h3>Pairwise preference</h3>
+    <p>On 1,000 held-out OCR prompts, an independent multimodal judge preferred ReCAST in <strong>57.18%</strong> of comparisons on average. ReCAST won a majority under four of the five reward budgets. The judge evaluated each pair twice, with image positions reversed.</p>
+    <details>
+      <summary>Preference by reward budget</summary>
+      <figure>
+        <table class="preference">
+          <thead><tr><th scope="col">Budget ratio</th><th scope="col">Overall</th><th scope="col">Faithfulness</th><th scope="col">Aesthetics</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">\((1,1,1,1)\)</th><td>65.38</td><td>65.50</td><td>64.38</td></tr>
+            <tr><th scope="row">\((1,1,1,2)\)</th><td>55.80</td><td>55.70</td><td>53.97</td></tr>
+            <tr><th scope="row">\((1,1,2,1)\)</th><td>47.80</td><td>51.30</td><td>47.36</td></tr>
+            <tr><th scope="row">\((1,2,1,1)\)</th><td>53.65</td><td>56.55</td><td>46.74</td></tr>
+            <tr><th scope="row">\((2,1,1,1)\)</th><td>63.25</td><td>60.94</td><td>62.42</td></tr>
+            <tr class="highlight"><th scope="row">Mean</th><td>57.18</td><td>58.00</td><td>54.97</td></tr>
+          </tbody>
+        </table>
+        <figcaption>ReCAST win rates (%) against static weighting using Gemini 3.5 Flash and the MMRB2 protocol. The entries in each ratio correspond to CLIPScore, HPSv2, PickScore and OCR, in that order.</figcaption>
+      </figure>
+    </details>
+  </section>
 
-  <div class="result-callout">
-    <strong>Generalization is the headline.</strong>
-    <span>ReCAST improves all four held-out judges in both settings—even when the training
-    rewards are effectively tied in Stage-GenEval.</span>
-  </div>
-
-  <dl class="facts">
-    <div><dt>Model</dt><dd>LoRA on SD3.5-Medium, DiffusionNFT, &beta; = 0.1, <em>T</em> = 25</dd></div>
-    <div><dt>Settings</dt><dd>Stage-OCR and stage-GenEval, four rewards each</dd></div>
-    <div><dt>Pairs</dt><dd>5 budgets &times; 3 seeds = 15 matched pairs per setting</dd></div>
-    <div><dt>Baseline</dt><dd>Static weighting at the same <strong>&lambda;</strong>, same seeds</dd></div>
-  </dl>
-
-  <div class="table-pair">
-  <div class="table-block">
-  <h3>Stage-OCR <span class="sub">training rewards and every held-out judge improve</span></h3>
-  <table class="results">
-    <thead>
-      <tr><th>Reward</th><th>base</th><th>static</th><th>ReCAST</th><th>win</th></tr>
-    </thead>
-    <tbody>
-      <tr class="grp"><td colspan="5">Training rewards</td></tr>
-      <tr><td>Aggregate <em>r</em></td><td>1.642</td><td>2.867</td><td><b>2.920</b></td><td>11/15</td></tr>
-      <tr><td>ClipScore</td><td>0.271</td><td>0.313</td><td><b>0.320</b></td><td>13/15</td></tr>
-      <tr><td>HPSv2</td><td>0.195</td><td>0.288</td><td><b>0.303</b></td><td>12/15</td></tr>
-      <tr><td>PickScore</td><td>0.773</td><td>0.888</td><td><b>0.899</b></td><td>15/15</td></tr>
-      <tr><td>OCR <span class="tgt">target</span></td><td>0.129</td><td>0.893</td><td><b>0.900</b></td><td>9/15</td></tr>
-      <tr class="grp"><td colspan="5">Held-out judges</td></tr>
-      <tr><td>ImageReward</td><td>1.140</td><td>1.422</td><td><b>1.482</b></td><td>13/15</td></tr>
-      <tr><td>Aesthetic</td><td>5.388</td><td>5.486</td><td><b>5.578</b></td><td>12/15</td></tr>
-      <tr><td>HPSv3</td><td>12.69</td><td>12.74</td><td><b>13.14</b></td><td>11/15</td></tr>
-      <tr><td>UnifiedReward-2</td><td>3.015</td><td>3.154</td><td><b>3.176</b></td><td>11/15</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="table-block">
-  <h3>Stage-GenEval <span class="sub">training rewards tie; every held-out judge improves</span></h3>
-  <table class="results">
-    <thead>
-      <tr><th>Reward</th><th>base</th><th>static</th><th>ReCAST</th><th>win</th></tr>
-    </thead>
-    <tbody>
-      <tr class="grp"><td colspan="5">Training rewards &mdash; tied overall</td></tr>
-      <tr><td>Aggregate <em>r</em></td><td>1.784</td><td><b>2.881</b></td><td>2.878</td><td>7/15</td></tr>
-      <tr><td>ClipScore</td><td>0.240</td><td><b>0.299</b></td><td><b>0.299</b></td><td>6/15</td></tr>
-      <tr><td>HPSv2</td><td>0.213</td><td><b>0.313</b></td><td>0.312</td><td>5/15</td></tr>
-      <tr><td>PickScore</td><td>0.790</td><td><b>0.911</b></td><td>0.908</td><td>6/15</td></tr>
-      <tr><td>GenEval <span class="tgt">target</span></td><td>0.244</td><td>0.873</td><td><b>0.874</b></td><td>9/15</td></tr>
-      <tr class="grp"><td colspan="5">Held-out judges</td></tr>
-      <tr><td>ImageReward</td><td>1.024</td><td>1.198</td><td><b>1.289</b></td><td>9/15</td></tr>
-      <tr><td>Aesthetic</td><td>5.949</td><td>5.864</td><td><b>5.968</b></td><td>10/15</td></tr>
-      <tr><td>HPSv3</td><td>9.19</td><td>8.02</td><td><b>8.58</b></td><td>10/15</td></tr>
-      <tr><td>UnifiedReward-2</td><td>2.682</td><td>2.671</td><td><b>2.705</b></td><td>9/15</td></tr>
-    </tbody>
-  </table>
-  </div>
-  </div>
-
-  <p>In Stage-OCR, all four training rewards and all four held-out judges improve. In
-  Stage-GenEval, whose training rewards are tied in the paper, every held-out judge also
-  improves.</p>
-  <p class="caveat">Mean over 5 budgets &times; 3 seeds at the final checkpoint; <em>base</em>
-  is untuned SD3.5-Medium, <em>win</em> counts matched pairs won. Bold marks the better of
-  static and ReCAST. Standard deviations are in the paper.</p>
-
-  <h3>Independent LLM-as-a-Judge <span class="sub">MMRBv2 &middot; 1,000 held-out OCR prompts &middot; positions swapped</span></h3>
-  <div class="judge-summary" aria-label="LLM-as-a-Judge headline results">
-    <div><strong>57.18%</strong><span>overall preference</span></div>
-    <div><strong>58.00%</strong><span>faithfulness preference</span></div>
-    <div><strong>54.97%</strong><span>aesthetics preference</span></div>
-    <div><strong>4/5</strong><span>budgets prefer ReCAST</span></div>
-  </div>
-  <p class="caveat">A multimodal judge (<code>gemini-3.5-flash</code>, temperature 0) scores
-  every pair twice with image positions reversed to cancel position bias. A rate of 50% is
-  parity; higher values favor ReCAST. Per-budget rates are in the paper.</p>
-</section>
-
-<section id="gallery">
-  <p class="section-kicker">See the difference</p>
-  <h2>Qualitative comparison</h2>
-  <p>Same prompt, same seed, same <strong>&lambda;</strong>. Drag to compare, click for full
-  size.</p>
-
-  <div class="tabs" id="gallery-tabs" role="tablist"></div>
-  <div id="gallery-grid" class="gallery-grid"></div>
-  <noscript><p class="caveat">The gallery needs JavaScript; images are under
-  <code>static/images/gallery/</code>.</p></noscript>
-</section>
-
-<section id="bibtex">
-  <p class="section-kicker">Citation</p>
-  <h2>BibTeX</h2>
-  <pre><code>@misc{chen2026recast,
-  title  = {ReCAST: Reward Credit Assignment across Timesteps for Online
-            Diffusion Reinforcement},
-  author = {Chen, Yihang and Ban, Yuanhao and Kao, Kuei-Chun and Hsieh, Cho-Jui},
-  year   = {2026},
-  eprint = {2609.13425},
-  archivePrefix = {arXiv}
+  <section class="detail-section" id="bibtex">
+    <div class="section-heading">
+      <h2>Citation</h2>
+      <button type="button" id="copy" hidden aria-live="polite">Copy BibTeX</button>
+    </div>
+    <pre><code>@inproceedings{chen2027recast,
+  title     = {{ReCAST}: Reward Credit Assignment across Timesteps
+               for Online Diffusion Reinforcement},
+  author    = {Chen, Yihang and Ban, Yuanhao and Kao, Kuei-Chun
+               and Hsieh, Cho-Jui},
+  booktitle = {ICLR},
+  year      = {2027},
+  url       = {https://arxiv.org/abs/2609.13425}
 }</code></pre>
-</section>
-
+  </section>
 </main>
-
-<footer class="wrap">
-  <p><strong>ReCAST</strong> &middot; Reward Credit Assignment across Timesteps</p>
-  <p>Numbers and figures are from the paper; reward models, prompt sets, and hyperparameters
-  are documented in its appendices. <a href="https://arxiv.org/abs/2609.13425">Read the paper on arXiv</a> or <a href="https://github.com/yhangchen/ReCAST-code">view the training code on GitHub</a>.</p>
+<footer>
+  <span>© Copyright 2026 Yihang Chen.</span>
+  <a href="#top">Back to top ↑</a>
 </footer>
 
-<div id="lightbox" class="lightbox" hidden>
-  <button class="lb-close" aria-label="Close">&times;</button>
+<template id="pair">
+  <figure>
+    <div class="cmp">
+      <img alt="" width="512" height="512" draggable="false">
+      <img alt="" width="512" height="512" draggable="false" class="top">
+      <span class="divider" aria-hidden="true"></span>
+      <span class="tag left">Static</span>
+      <span class="tag right">ReCAST</span>
+      <input type="range" min="0" max="100" step="1" value="50">
+    </div>
+    <figcaption>
+      <span class="prompt"></span>
+      <button type="button" class="zoom">View full size</button>
+    </figcaption>
+  </figure>
+</template>
+<dialog id="lightbox" aria-labelledby="lb-prompt">
+  <button type="button" class="close" aria-label="Close comparison" autofocus>×</button>
   <div class="lb-body">
-    <figure><img id="lb-static" alt="Static weighting"><figcaption>static</figcaption></figure>
-    <figure><img id="lb-recast" alt="ReCAST"><figcaption>ReCAST</figcaption></figure>
+    <figure><figcaption>Static</figcaption><img alt="Static weighting"></figure>
+    <figure><figcaption>ReCAST</figcaption><img alt="ReCAST"></figure>
   </div>
-  <p id="lb-prompt" class="lb-prompt"></p>
-</div>
-
-<script src="static/js/gallery.js"></script>
+  <p id="lb-prompt"></p>
+</dialog>
 </body>
 </html>
