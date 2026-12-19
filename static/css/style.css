@@ -145,7 +145,7 @@ figure a:has(img) { cursor: zoom-in; }
   margin: 22px 0;
   font-size: clamp(16px, 4.5vw, 20px);
 }
-.equations > div { max-width: 100%; overflow-x: auto; padding-block: 2px; }
+.equations > div { max-width: 100%; overflow-x: auto; padding: .45em .3em; }
 .equations .katex-display { margin: 0; }
 
 /* Results */
